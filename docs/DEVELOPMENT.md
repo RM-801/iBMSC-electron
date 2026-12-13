@@ -65,7 +65,15 @@ Linux 验证需要 `xvfb`、`desktop-file-utils` 和 `dpkg-deb`，以及 Electro
 
 两者由 `release_tag` 指定已创建的草稿 Beta 标签，源码从该标签检出并核对版本；全部通过后将附件上传至草稿，不覆盖已有附件。最终核对各平台产物和校验和后再公开 Release。
 
-Windows 包未签名；macOS 包使用 ad-hoc 签名，未进行 Developer ID 签名或公证。自动更新尚未接入。Linux 发行版兼容性和各平台实际声音输出仍需实机验收。
+### 桌面在线更新
+
+`package.json` 的 `version` 是系统和附件使用的三段数字版本。`releaseChannel` 为 `beta.N` 时，发布标签应为 `v<version>-beta.N`，并勾选 GitHub Pre-release。正式版移除该字段并使用 `v<version>`。每次发包请递增版本，保持平台文件名不变。Beta 客户端接受更高的 Beta 或正式版，正式版只接受正式版。
+
+桌面端读取公开 Releases 列表的最近 100 项。仅为准确匹配的 GitHub 附件提供下载，校验元数据中的字节数和 SHA-256。缺少平台包、摘要或格式不符时保留发布页入口。自动检查只在已打包应用启动时执行，间隔 24 小时，可在更新窗口关闭。开发模式和离线打包自检不自动联网。
+
+手动联调可用 `npx --no-install electron scripts/verify-update.cjs`。它使用 Beta 1 作为起点，将本平台新版下载到临时目录并验证，随后删除测试文件，不安装。常规 `npm test` 使用模拟网络。
+
+Windows 包未签名。macOS 包使用 ad-hoc 签名，未进行 Developer ID 签名或公证。校验完成后，用户可打开 macOS 磁盘镜像或在 Windows、Linux 上定位下载的文件，再手动安装。编辑器不会自行退出或替换程序。Linux 发行版兼容性和各平台实际声音输出仍需实机验收。
 
 ## 网页部署
 

@@ -44,6 +44,18 @@ contextBridge.exposeInMainWorld("desktop", {
     ),
   open: (kind) => ipcRenderer.invoke("file:open", kind),
   website: () => ipcRenderer.invoke("app:website"),
+  updates: {
+    info: () => ipcRenderer.invoke("updates:info"),
+    check: () => ipcRenderer.invoke("updates:check"),
+    download: () => ipcRenderer.invoke("updates:download"),
+    cancel: () => ipcRenderer.invoke("updates:cancel"),
+    open: () => ipcRenderer.invoke("updates:open"),
+    onProgress: (callback) => {
+      const listener = (_event, percent) => callback(percent);
+      ipcRenderer.on("updates:progress", listener);
+      return () => ipcRenderer.removeListener("updates:progress", listener);
+    },
+  },
   save: (request) => ipcRenderer.invoke("file:save", request),
   chooseSounds: (multiple) => ipcRenderer.invoke("file:chooseSounds", multiple),
   asset: (name) => ipcRenderer.invoke("file:asset", name),

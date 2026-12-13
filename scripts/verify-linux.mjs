@@ -28,6 +28,9 @@ async function verifyApp(appDir, desktopFile, executable, label) {
   for (const file of [
     "electron/main.cjs",
     "electron/preload.cjs",
+    "electron/release.cjs",
+    "electron/updater.cjs",
+    "src/update-ui.js",
     "src/app.js",
     "index.html",
     "assets/app/ibmsc.png",
@@ -84,6 +87,7 @@ async function verifyApp(appDir, desktopFile, executable, label) {
   assert.equal(report.packaged, true);
   assert.equal(report.arch, "x64");
   assert.equal(report.version, pkg.version);
+  assert.equal(report.currentVersion, pkg.version + (pkg.releaseChannel ? "-" + pkg.releaseChannel : ""));
   console.log(JSON.stringify({ package: label, ...report }));
 }
 

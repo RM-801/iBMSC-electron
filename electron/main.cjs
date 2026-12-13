@@ -4,6 +4,10 @@ const fs = require("node:fs/promises");
 const { pathToFileURL } = require("node:url");
 const { readAsset, atomicWrite } = require("./files.cjs");
 const { launchFiles, FileOpenRequests } = require("./launch-files.cjs");
+const { createUpdater } = require("./updater.cjs");
+const { releasesUrl } = require("./release.cjs");
+const pkg = require("../package.json");
+const currentVersion = pkg.version + (pkg.releaseChannel ? "-" + pkg.releaseChannel : "");
 const entry = path.join(__dirname, "../index.html");
 // Packaged startup verification uses isolated settings and never opens user files.
 const verificationArg = process.argv.find(arg => arg.startsWith("--verify-package="));
@@ -88,7 +92,32 @@ ipcMain.handle(
     return stageFile(choice.filePaths[0]);
   }),
 );
-ipcMain.handle("app:website", checked(() => shell.openExternal("https://github.com/RM-801/iBMSC-electron/releases")));
+ipcMain.handle("app:website", checked(() => shell.openExternal(releasesUrl)));
+// The renderer can request actions, never provide an installer path or URL.
+let updater;
+ipcMain.handle("updates:info", checked(() => ({
+  current: currentVersion, startup: app.isPackaged && !verificationReport,
+})));
+ipcMain.handle("updates:check", checked(() => {
+  if (verificationReport) return { status: "offline" };
+  updater ??= createUpdater({
+    session: require("electron").session.fromPartition("ibmsc-updates"),
+    downloads: app.getPath("downloads"),
+    target: {
+      current: currentVersion, platform: process.platform, arch: process.arch,
+      portable: pkg.portable === true || !!process.env.PORTABLE_EXECUTABLE_FILE,
+      appImage: !!process.env.APPIMAGE,
+    },
+    shell,
+    progress: percent => {
+      if (win && !win.isDestroyed()) win.webContents.send("updates:progress", percent);
+    },
+  });
+  return updater.check();
+}));
+ipcMain.handle("updates:download", checked(() => updater?.download() ?? { status: "busy" }));
+ipcMain.handle("updates:cancel", checked(() => updater?.cancel()));
+ipcMain.handle("updates:open", checked(() => updater?.open() ?? { status: "busy" }));
 function systemLanguages() {
   const preferred = app.getPreferredSystemLanguages?.();
   return preferred?.length ? preferred : [app.getLocale()];
@@ -312,8 +341,12 @@ function create() {
       sandbox: true,
     },
   });
-  win.on("closed", () => fileOpenRequests.setReady(false));
-  win.webContents.on("did-start-loading", () => fileOpenRequests.setReady(false));
+  function resetRenderer() {
+    fileOpenRequests.setReady(false);
+    updater?.cancel();
+  }
+  win.on("closed", resetRenderer);
+  win.webContents.on("did-start-loading", resetRenderer);
   if (!verificationReport) win.once("ready-to-show", () => win.show());
   win.webContents.on("will-prevent-unload", (event) => {
     const choice = dialog.showMessageBoxSync(win, {
@@ -333,7 +366,7 @@ function create() {
     const finish = async (loaded, reason) => {
       await fs.writeFile(verificationReport, JSON.stringify({ loaded, reason, errors,
         menuLabels: Menu.getApplicationMenu()?.items.map(item => item.label),
-        packaged: app.isPackaged, arch: process.arch, version: app.getVersion() }, null, 2));
+        currentVersion, packaged: app.isPackaged, arch: process.arch, version: app.getVersion() }, null, 2));
       app.exit(loaded && !errors.length ? 0 : 1);
     };
     win.webContents.once("did-fail-load", (_event, code, description) => finish(false, `${code}: ${description}`));

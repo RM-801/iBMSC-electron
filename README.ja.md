@@ -24,7 +24,9 @@
 | [Linux x64 AppImage](https://github.com/RM-801/iBMSC-electron/releases/download/v0.1.39-beta.2/iBMSC-0.1.39-linux-x64.AppImage) | ファイルの実行を許可してから起動してください。 |
 | [Linux x64 DEB](https://github.com/RM-801/iBMSC-electron/releases/download/v0.1.39-beta.2/iBMSC-0.1.39-linux-x64.deb) | `.deb` 対応のシステムで、ソフトウェアインストーラーから開いてください。 |
 
-Node.js のインストールは不要です。更新時は新しいバージョンを手動でダウンロードしてください。Linux 版は現在 x64 のみで、ARM 版はまだ提供していません。Windows 版は未署名、macOS 版は Apple の公証を受けていません。
+Node.js のインストールは不要です。Linux 版は現在 x64 のみです。Windows 版は未署名、macOS 版は Apple の公証を受けていません。
+
+Beta 2 以前は手動で最新版をダウンロードしてください。0.1.40 Beta 3 ビルド以降では macOS の **iBMSC → アップデートを確認**、Windows と Linux の **ヘルプ → アップデートを確認** を使用できます。起動時に1日1回まで GitHub のリリースを確認します。この確認は同じ画面で無効にできます。ダウンロードを選択すると SHA-256 で検証します。更新前に譜面を保存して終了してください。macOS では DMG を開き、iBMSC を「アプリケーション」にドラッグします。
 
 ## 使い始める
 

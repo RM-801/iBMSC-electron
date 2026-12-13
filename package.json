@@ -1,6 +1,7 @@
 {
   "name": "ibmsc-node",
-  "version": "0.1.39",
+  "version": "0.1.40",
+  "releaseChannel": "beta.3",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",

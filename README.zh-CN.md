@@ -24,7 +24,9 @@
 | [Linux x64 AppImage](https://github.com/RM-801/iBMSC-electron/releases/download/v0.1.39-beta.2/iBMSC-0.1.39-linux-x64.AppImage) | 在文件属性中允许作为程序执行，然后运行。 |
 | [Linux x64 DEB](https://github.com/RM-801/iBMSC-electron/releases/download/v0.1.39-beta.2/iBMSC-0.1.39-linux-x64.deb) | 在支持 `.deb` 的系统中，用软件安装程序打开。 |
 
-无需安装 Node.js。更新需手动下载新版本。Linux 目前仅提供 x64 包，暂未提供 ARM 包。Windows 包未签名，macOS 包未经过 Apple 公证。
+无需安装 Node.js。Linux 目前仅提供 x64 包。Windows 包未签名，macOS 包未经过 Apple 公证。
+
+Beta 2 及更早的版本需要手动下载新版。从 0.1.40 Beta 3 构建开始，macOS 选择 **iBMSC → 检查更新**，Windows 和 Linux 选择 **关于 → 检查更新**。桌面版启动时每天最多检查一次 GitHub 发布，可在更新窗口中关闭。点击下载后会自动校验 SHA-256。替换前先保存谱面并退出编辑器。macOS 打开 DMG 后将 iBMSC 拖入「应用程序」。
 
 ## 开始使用
 

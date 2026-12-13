@@ -25,6 +25,7 @@ const artifacts = await build({
     productName: "iBMSC",
     extraMetadata: {
       productName: "iBMSC",
+      releaseChannel: pkg.releaseChannel,
       desktopName: "ibmsc.desktop",
       description: "A cross-platform BMS chart editor built with Electron",
       homepage: "https://github.com/RM-801/iBMSC-electron",

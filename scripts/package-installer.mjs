@@ -25,7 +25,7 @@ const artifacts = await build({
   config: {
     appId: "org.ibmsc.node",
     productName: "iBMSC",
-    extraMetadata: { productName: "iBMSC" },
+    extraMetadata: { productName: "iBMSC", releaseChannel: pkg.releaseChannel },
     directories: { output },
     electronDist: path.join(root, "node_modules/electron/dist"),
     electronVersion: pkg.devDependencies.electron,

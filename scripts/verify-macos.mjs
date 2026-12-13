@@ -23,7 +23,8 @@ try {
   assert.equal((await fs.lstat(bundle)).isDirectory(), true);
   execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle], { stdio: 'inherit' });
   const resources = path.join(bundle, 'Contents/Resources');
-  for (const file of ['electron/main.cjs', 'src/app.js', 'index.html', 'CREDITS.md', 'UPSTREAM-README.md', 'THIRD_PARTY_NOTICES.md'])
+  for (const file of ['electron/main.cjs', 'electron/menu.cjs', 'electron/preload.cjs', 'electron/release.cjs',
+    'electron/updater.cjs', 'src/app.js', 'src/update-ui.js', 'index.html', 'CREDITS.md', 'UPSTREAM-README.md', 'THIRD_PARTY_NOTICES.md'])
     assert.deepEqual(await fs.readFile(path.join(resources, 'app', file)), await fs.readFile(file));
   for (const file of ['LICENSE', 'LICENSES.chromium.html'])
     assert.deepEqual(await fs.readFile(path.join(resources, file)), await fs.readFile(path.join('node_modules/electron/dist', file)));
@@ -38,6 +39,8 @@ try {
   assert.equal(report.packaged, true);
   assert.equal(report.arch, process.arch);
   assert.equal(report.version, pkg.version);
+  assert.equal(report.currentVersion, pkg.version + (pkg.releaseChannel ? '-' + pkg.releaseChannel : ''));
+  assert.equal(report.menuLabels.length, 8);
   console.log(JSON.stringify(report));
 } finally {
   execFileSync('/usr/bin/hdiutil', ['detach', mount], { stdio: 'inherit' });

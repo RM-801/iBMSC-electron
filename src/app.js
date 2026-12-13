@@ -7,6 +7,7 @@ import { prepareBMSExport } from "./bms-export.js";
 import { createFindCriteria, applyFindOperation } from "./find-replace.js";
 import { createFindReplace } from "./find-replace-ui.js";
 import { createLocalization } from "./localization.js";
+import { createUpdateUI } from "./update-ui.js";
 import { constantBPM, checkMyO2Grid, adjustMyO2Grid } from "./myo2.js";
 import { bmpDefinitions, migrateExpansion, setBMPDefinition } from "./expansion.js";
 import { KeyPreview } from "./key-preview.js";
@@ -1543,8 +1544,12 @@ $("open").onclick = () => openNativeFile();
 $("importsm").onclick = () => openNativeFile(null, null, "sm");
 $("importibmsc").onclick = () => openNativeFile(null, null, "ibmsc");
 $("quit").onclick = () => window.close();
-$("checkupdates").onclick = () => window.desktop?.website ? window.desktop.website() :
-    window.open("https://github.com/RM-801/iBMSC-electron/releases", "_blank", "noopener");
+const updates = window.desktop?.updates ? createUpdateUI($, ui, window.desktop) : null;
+$("checkupdates").onclick = () => {
+  closeMainMenus();
+  if (updates) return updates.check();
+  window.open("https://github.com/RM-801/iBMSC-electron/releases", "_blank", "noopener");
+};
 async function refreshRecentFiles() {
   const container = $("recentfiles");
   container.hidden = !window.desktop?.recent;
@@ -3625,7 +3630,9 @@ if (window.desktop?.nativeMenu) {
 
 $("about").onclick = () => {
   report("关于 iBMSC", "");
-  ui.rows($("reporttext"), creditsRows);
+  ui.rows($("reporttext"), updates?.current
+    ? [{ source: "当前版本 {0}", values: [updates.current] }, ...creditsRows]
+    : creditsRows);
   $("reporttext").hidden = false;
 };
 
@@ -3671,5 +3678,6 @@ const initialLanguage = await initialLanguagePreferences({
 });
 $("language").value = initialLanguage.id;
 applyLanguage(initialLanguage.id, initialLanguage.values);
+updates?.start(languageStorage);
 
 window.desktop?.onOpenFile?.(token => openNativeFile(null, null, null, token));
