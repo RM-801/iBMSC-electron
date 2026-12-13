@@ -4,7 +4,10 @@ import { parseBMS, events } from "../src/bms.js";
 import assert from "node:assert/strict";
 import { createTranslator } from "../src/localization.js";
 import { readFile } from "node:fs/promises";
-test("controller initializes and routes document edits, history, columns and source actions", async () => {
+test("controller initializes and routes document edits, history, columns and source actions", () => exerciseController(false));
+test("macOS checkmarks follow editor controls and ignore changes behind dialogs", () => exerciseController(true));
+
+async function exerciseController(nativeMenu) {
   const html = await readFile(
       new URL("../index.html", import.meta.url),
       "utf8",
@@ -37,7 +40,7 @@ test("controller initializes and routes document edits, history, columns and sou
       this.clientHeight = 450;
       this.scrollTop = 0;
       this.scrollLeft = 0;
-      this.classList = { toggle() {} };
+      this.classList = { toggle() {}, add() {} };
     }
     setAttribute(name, value) {
       this[name] = value;
@@ -82,7 +85,8 @@ test("controller initializes and routes document edits, history, columns and sou
     }
     addEventListener(name, fn, options) {
       this["event-options-" + name] = options;
-      this["event-" + name] = fn;
+      const previous = this["event-" + name];
+      this["event-" + name] = previous ? event => { previous(event); fn(event); } : fn;
     }
     focus() { document.activeElement = this; }
     querySelector() { return null; }
@@ -96,8 +100,15 @@ test("controller initializes and routes document edits, history, columns and sou
       this.open = false;
     }
     click() {
-      if (!this.disabled)
-        return this.onclick?.({ currentTarget: this, target: this, preventDefault() {} });
+      if (this.disabled) return;
+      const event = { currentTarget: this, target: this, preventDefault() {} };
+      if (this.type === "checkbox") this.checked = !this.checked;
+      const result = this.onclick?.(event);
+      if (this.type === "checkbox") {
+        this.onchange?.(event);
+        this["event-change"]?.(event);
+      }
+      return result;
     }
     setPointerCapture() {}
   }
@@ -111,6 +122,7 @@ test("controller initializes and routes document edits, history, columns and sou
       el.height = Number(m[2].match(/height="(\d+)"/)?.[1] || 150);
     }
     el.value = m[2].match(/\bvalue="([^"]*)"/)?.[1] || "";
+    if (/type="checkbox"/.test(m[2])) el.type = "checkbox";
     el.checked = /\bchecked\b/.test(m[2]);
     el.hidden = /\bhidden\b/.test(m[2]);
   }
@@ -168,6 +180,47 @@ test("controller initializes and routes document edits, history, columns and sou
       cancelAnimationFrame: () => {},
       confirm: () => true,
     });
+    if (nativeMenu) {
+      const states = [];
+      let dispatch;
+      window.desktop = {
+        nativeMenu: true,
+        updateMenuState: async state => { states.push(state); },
+        onMenuAction: callback => { dispatch = callback; },
+      };
+      const view = html.slice(html.indexOf('id="viewmenu"'), html.indexOf('id="languagepopover"'));
+      nodes.get("viewmenu").querySelectorAll = selector => selector === 'input[type="checkbox"]'
+        ? [...view.matchAll(/<input\b[^>]*id="([^"]+)"/g)].map(match => nodes.get(match[1])).filter(input => input.type === "checkbox")
+        : [];
+      await import("../src/app.js?macos");
+      assert.equal(states.at(-1).view["show-options"], true);
+      const before = states.length;
+      nodes.get("language").onchange();
+      assert.equal(states.length, before, "same language does not rebuild the native menu");
+      dispatch("view-toggle");
+      handlers.keydown({ key: "F10", target: nodes.get("chart"), preventDefault() {} });
+      assert.equal(nodes.get("viewmenu").popoverOpen, true, "F10 is handled once by the native menu");
+      dispatch("view-toggle");
+      dispatch("view:show-options");
+      assert.equal(nodes.get("options-panel").hidden, true);
+      assert.equal(JSON.parse(localStorage.getItem("ibmsc-preferences")).ShowHide.showOpPanel, "False");
+      assert.equal(states.at(-1).view["show-options"], false);
+      nodes.get("toggle-options").click();
+      assert.equal(states.at(-1).view["show-options"], true);
+      assert.equal(states.length, before + 2, "one menu update per change");
+      dispatch("statistics");
+      assert.equal(nodes.get("reportdialog").open, true);
+      dispatch("view:show-options");
+      dispatch("previewclick");
+      assert.equal(nodes.get("options-panel").hidden, false);
+      assert.equal(nodes.get("previewclick").checked, true);
+      assert.equal(states.length, before + 4, "restore native checkmarks ignored while a dialog is open");
+      assert.deepEqual(states.at(-1), states.at(-3));
+      nodes.get("reportclose").click();
+      dispatch("previewclick");
+      assert.equal(states.at(-1).previewclick, false);
+      return;
+    }
     await import("../src/app.js");
     assert.equal(nodes.get("language").value, "eng", "English is the fallback without a system language");
     assert.equal(nodes.get("language-menu").children.find(n => n["aria-checked"] === "true").dataset.language, "eng");
@@ -1691,4 +1744,4 @@ test("controller initializes and routes document edits, history, columns and sou
       else globalThis[key] = value;
     }
   }
-});
+}
