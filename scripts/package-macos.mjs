@@ -20,7 +20,7 @@ for (const name of ['index.html', 'src', 'assets', 'electron', 'README.md', 'CRE
   await fs.cp(path.join(root, name), path.join(appRoot, name), { recursive: true });
 await fs.writeFile(path.join(appRoot, 'package.json'), JSON.stringify({
   name: pkg.name, productName: 'iBMSC', version: pkg.version,
-  type: 'module', main: pkg.main,
+  type: 'module', main: pkg.main, releaseChannel: pkg.releaseChannel,
 }, null, 2));
 // Copy only runtime dependencies; keep node_modules and test tools out of the app.
 const copied = new Set();

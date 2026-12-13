@@ -24,7 +24,9 @@ Current version: [Beta 2 · 0.1.39](https://github.com/RM-801/iBMSC-electron/rel
 | [Linux x64 AppImage](https://github.com/RM-801/iBMSC-electron/releases/download/v0.1.39-beta.2/iBMSC-0.1.39-linux-x64.AppImage) | Mark the file as executable, then run it. |
 | [Linux x64 DEB](https://github.com/RM-801/iBMSC-electron/releases/download/v0.1.39-beta.2/iBMSC-0.1.39-linux-x64.deb) | Open with your system's software installer on a system that supports `.deb` packages. |
 
-Node.js is not required. Download new versions manually to update. Linux packages currently support x64 only; ARM packages are not yet available. Windows packages are unsigned; macOS packages are not notarized by Apple.
+Node.js is not required. Linux packages currently support x64 only. Windows packages are unsigned and macOS packages are not notarized by Apple.
+
+Beta 2 and earlier require a manual download. Starting with the 0.1.40 Beta 3 build, choose **iBMSC → Check for updates** on macOS or **About → Check for updates** on Windows and Linux. The desktop app checks GitHub Releases at startup up to once a day. You can disable this in the same dialog. Downloads require a click and are verified with SHA-256. Save your chart and quit before replacing the app. On macOS open the DMG and drag iBMSC into Applications.
 
 ## Quick start
 

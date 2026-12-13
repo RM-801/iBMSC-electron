@@ -24,7 +24,9 @@
 | [Linux x64 AppImage](https://github.com/RM-801/iBMSC-electron/releases/download/v0.1.39-beta.2/iBMSC-0.1.39-linux-x64.AppImage) | 파일 실행 권한을 허용한 뒤 실행하세요. |
 | [Linux x64 DEB](https://github.com/RM-801/iBMSC-electron/releases/download/v0.1.39-beta.2/iBMSC-0.1.39-linux-x64.deb) | `.deb`를 지원하는 시스템에서 소프트웨어 설치 프로그램으로 여세요. |
 
-Node.js를 따로 설치할 필요가 없습니다. 업데이트는 새 버전을 직접 다운로드해야 합니다. Linux는 현재 x64 패키지만 제공하며 ARM 패키지는 아직 없습니다. Windows 패키지는 서명되지 않았으며, macOS 패키지는 Apple 공증을 받지 않았습니다.
+Node.js를 따로 설치할 필요가 없습니다. Linux는 현재 x64 패키지만 제공합니다. Windows 패키지는 서명되지 않았으며, macOS 패키지는 Apple 공증을 받지 않았습니다.
+
+Beta 2 이전 버전과 Beta 2는 새 버전을 직접 다운로드해야 합니다. 0.1.40 Beta 3 빌드부터 macOS에서는 **iBMSC → 업데이트 확인**, Windows와 Linux에서는 **정보 → 업데이트 확인**을 선택하세요. 시작할 때 하루 한 번까지 GitHub 릴리스를 확인하며 같은 창에서 끌 수 있습니다. 다운로드를 선택하면 SHA-256을 검증합니다. 교체 전에 채보를 저장하고 편집기를 종료하세요. macOS에서는 DMG를 열고 iBMSC를 응용 프로그램 폴더로 드래그하세요.
 
 ## 시작하기
 

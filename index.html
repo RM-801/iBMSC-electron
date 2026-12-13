@@ -1330,6 +1330,23 @@
       ><button id="smapply" data-icon="Import2" title="导入">导入</button
       ><button id="smcancel">取消</button>
     </dialog>
+    <div id="update-notice" hidden>
+      <button id="update-show"></button>
+      <button id="update-dismiss" aria-label="关闭">×</button>
+    </div>
+    <dialog id="update-dialog" class="settings-dialog" aria-labelledby="update-title">
+      <h2 id="update-title">检查更新</h2>
+      <p id="update-current"></p>
+      <p id="update-status" role="status"></p>
+      <p id="update-package" hidden></p>
+      <progress id="update-progress" max="100" value="0" hidden aria-label="下载进度"></progress>
+      <label><input id="update-auto" type="checkbox" />启动时自动检查更新（每天最多一次）</label>
+      <div class="dialog-actions">
+        <button id="update-releases">查看发布说明</button>
+        <button id="update-close" autofocus>关闭</button>
+        <button id="update-action" class="primary" hidden></button>
+      </div>
+    </dialog>
     <dialog id="reportdialog">
       <h2 id="reporttitle"></h2>
       <pre id="reporttext"></pre>

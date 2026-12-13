@@ -132,6 +132,20 @@ test("system languages IPC preserves OS preference order and only accepts the ed
   }
 });
 
+test("updates are restricted to the editor and package verification stays offline", async () => {
+  const { handlers, event } = await mainHarness({ argv: [executable, "--verify-package=startup.json"] });
+  for (const action of ["info", "check", "download", "open", "cancel"]) {
+    const handle = handlers.get("updates:" + action);
+    await assert.rejects(handle({ sender: {} }), /拒绝/);
+  }
+  const metadata = await handlers.get("updates:info")(event);
+  assert.equal(metadata.startup, false);
+  const pkg = require("../package.json");
+  assert.equal(metadata.current, pkg.version + (pkg.releaseChannel ? "-" + pkg.releaseChannel : ""));
+  assert.equal((await handlers.get("updates:check")(event)).status, "offline");
+  assert.equal((await handlers.get("updates:open")(event, "arbitrary.dmg")).status, "busy");
+});
+
 test("association and beep IPC are inert at startup and only accept the trusted editor frame", async () => {
   const app = await mainHarness();
   assert.equal(

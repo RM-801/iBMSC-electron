@@ -1450,6 +1450,27 @@ body, body.native-menu {
 #main-menu-bar { grid-area: menu; }
 #workspace { grid-area: workspace; }
 #status-bar { grid-area: status; }
+#update-notice:not([hidden]) {
+  position: fixed;
+  right: 12px;
+  bottom: 32px;
+  z-index: 10;
+  display: flex;
+  background: #eef6ff;
+  border: 1px solid #6c99c6;
+  box-shadow: 0 2px 8px #0003;
+}
+#update-notice button { padding: 6px 9px; }
+#update-dialog { width: min(440px, 90vw); }
+#update-dialog #update-current, #update-package { color: #515151; font-size: 12px; }
+#update-status { font-weight: 600; margin-bottom: 6px; }
+#update-progress { width: 100%; }
+#update-dialog label { display: flex; align-items: center; gap: 6px; }
+#update-dialog input { margin: 0; }
+#update-dialog .dialog-actions { flex-wrap: wrap; }
+#update-dialog button { min-height: 26px; padding: 3px 10px; }
+#update-releases { margin-right: auto; }
+#update-dialog [hidden] { display: none; }
 body.menu-hidden > #main-menu-bar,
 body.toolbar-hidden #main-toolbar,
 body.status-hidden > #status-bar,

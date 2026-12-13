@@ -185,6 +185,12 @@ async function exerciseController(nativeMenu) {
       let dispatch;
       window.desktop = {
         nativeMenu: true,
+        nativePlatform: "darwin",
+        updates: {
+          onProgress() {},
+          info: async () => ({ current: "1.2.3-beta.4", startup: false }),
+          check: async () => ({ status: "current" }),
+        },
         updateMenuState: async state => { states.push(state); },
         onMenuAction: callback => { dispatch = callback; },
       };
@@ -219,6 +225,14 @@ async function exerciseController(nativeMenu) {
       nodes.get("reportclose").click();
       dispatch("previewclick");
       assert.equal(states.at(-1).previewclick, false);
+      dispatch("checkupdates");
+      assert.equal(nodes.get("update-dialog").open, true);
+      await new Promise(resolve => setImmediate(resolve));
+      assert.match(nodes.get("update-current").textContent, /1\.2\.3-beta\.4/);
+      assert.match(nodes.get("update-status").textContent, /up to date/);
+      nodes.get("update-close").click();
+      dispatch("about");
+      assert.match(nodes.get("reporttext").textContent, /1\.2\.3-beta\.4/);
       return;
     }
     await import("../src/app.js");

@@ -3,6 +3,31 @@
 export const uiTranslations = Object.fromEntries(
   `
 iBMSC 跨平台谱面编辑器|iBMSC クロスプラットフォーム譜面エディター|iBMSC cross-platform chart editor|iBMSC 크로스 플랫폼 채보 편집기
+检查更新|アップデートを確認|Check for updates|업데이트 확인
+当前版本 {0}|現在のバージョン {0}|Current version {0}|현재 버전 {0}
+下载进度|ダウンロードの進行状況|Download progress|다운로드 진행률
+启动时自动检查更新（每天最多一次）|起動時に自動で確認（1日1回まで）|Check for updates at startup (once a day)|시작할 때 업데이트 자동 확인 (하루 한 번)
+查看发布说明|リリースノートを見る|Release notes|릴리스 노트 보기
+正在检查更新…|アップデートを確認中…|Checking for updates…|업데이트 확인 중…
+当前已是最新版本。|最新バージョンです。|You’re up to date.|최신 버전입니다.
+无法获取版本信息，请检查网络或稍后重试。|バージョン情報を取得できません。接続を確認して再試行してください。|Could not check for updates. Check your connection or try again later.|버전 정보를 가져오지 못했습니다. 연결을 확인하거나 나중에 다시 시도하세요.
+已发布 {0}，暂时没有适合本机的可验证安装包。|{0} が公開されましたが、この環境で検証できるパッケージはまだありません。|Version {0} is out, but no verifiable package is available for this device yet.|{0} 버전이 출시되었지만 이 기기에서 검증할 수 있는 패키지가 아직 없습니다.
+发现新版本 {0}|新しいバージョン {0} があります|Version {0} is available|새 버전 {0} 사용 가능
+正在下载并校验…|ダウンロードと検証中…|Downloading and verifying…|다운로드 및 검증 중…
+下载已取消。|ダウンロードをキャンセルしました。|Download cancelled.|다운로드를 취소했습니다.
+下载失败，请检查网络和下载目录后重试。|ダウンロードに失敗しました。接続と保存先を確認して再試行してください。|Download failed. Check your connection and Downloads folder, then try again.|다운로드에 실패했습니다. 네트워크와 다운로드 폴더를 확인한 후 다시 시도하세요.
+文件校验失败，请重新下载。|検証に失敗しました。もう一度ダウンロードしてください。|File verification failed. Please download again.|파일 검증에 실패했습니다. 다시 다운로드하세요.
+已通过 SHA-256 校验。安装前请保存谱面并退出编辑器。|SHA-256 検証に成功しました。インストール前に譜面を保存し、エディターを終了してください。|SHA-256 verified. Save your chart and quit the editor before installing.|SHA-256 검증 완료. 설치하기 전에 채보를 저장하고 편집기를 종료하세요.
+正在重新校验文件…|ファイルを再検証中…|Verifying the file again…|파일 다시 검증 중…
+请将 iBMSC 拖到「应用程序」完成更新。|iBMSC を「アプリケーション」にドラッグして更新してください。|Drag iBMSC into Applications to finish updating.|iBMSC를 응용 프로그램 폴더로 드래그하여 업데이트를 완료하세요.
+已在下载目录中显示文件，请手动完成更新。|ダウンロード先のファイルから更新を完了してください。|Use the file in Downloads to finish updating.|다운로드 폴더에 표시된 파일로 업데이트를 완료하세요.
+更新操作尚未结束，请稍后重试。|更新操作が進行中です。しばらくしてから再試行してください。|An update is in progress. Try again shortly.|업데이트가 진행 중입니다. 잠시 후 다시 시도하세요.
+下载更新|ダウンロード|Download update|업데이트 다운로드
+取消下载|ダウンロードをキャンセル|Cancel download|다운로드 취소
+重新下载|再ダウンロード|Download again|다시 다운로드
+打开安装包|パッケージを開く|Open installer|설치 패키지 열기
+显示文件|ファイルを表示|Show file|파일 표시
+重试|再試行|Retry|다시 시도
 原作：{0}|原作：{0}|Original author: {0}|원작: {0}
 移植与维护：{0}|移植・保守：{0}|Port and maintenance: {0}|이식 및 유지보수: {0}
 原作贡献者|原作の貢献者|Original contributors|원작 기여자
