@@ -247,7 +247,6 @@ function mutate(fn) {
 function refresh() {
   syncEditorModePresentation();
   syncEditorModeControl();
-  syncNativeMenuState();
   errorEvents = new Set(statistics(chart, { nt: $("lnstyle").value === "nt" }).errorEvents);
   bmpNames = bmpDefinitions(chart);
   const expansion = chart.raw.join("\n");
@@ -1966,6 +1965,7 @@ window.addEventListener("keydown", (e) => {
   if (e.defaultPrevented || e.target.isContentEditable) return;
   if (document.querySelector("dialog[open]")) return;
   if (e.key === "F10" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
+    if (window.desktop?.nativeMenu) return; // Native accelerator owns F10 on macOS.
     e.preventDefault();
     if (viewMenuOpen) closeViewMenu();
     else openViewMenu();
@@ -3063,14 +3063,31 @@ $("themeedit-ok").onclick = () => {
   } catch (e) { themeEditorError(e); }
 };
 $("themeedit-cancel").onclick = () => $("displaysettingsdialog").close();
+const nativeViewInputs = window.desktop?.nativeMenu
+  ? [...$("viewmenu").querySelectorAll('input[type="checkbox"]')].filter(input => !input.disabled)
+  : [];
+let lastMenuState;
 function syncNativeMenuState() {
-  if (window.desktop?.updateMenuState)
-    window.desktop.updateMenuState({ nt: $("lnstyle").value === "nt",
-      previewclick: $("previewclick").checked,
-      showfilename: $("showfilename").checked, language: ui.language }).catch(e => status(e.message));
+  if (!window.desktop?.updateMenuState) return;
+  // Windows and Linux also use this language for native dialogs.
+  const state = { language: ui.language };
+  if (window.desktop.nativeMenu) {
+    state.nt = $("lnstyle").value === "nt";
+    state.previewclick = $("previewclick").checked;
+    state.showfilename = $("showfilename").checked;
+    state.view = Object.fromEntries(nativeViewInputs.map(input => [input.id, input.checked]));
+  }
+  const snapshot = JSON.stringify(state);
+  if (lastMenuState === snapshot) return;
+  lastMenuState = snapshot;
+  window.desktop.updateMenuState(state).catch(e => {
+    if (lastMenuState === snapshot) lastMenuState = undefined;
+    status(e.message);
+  });
 }
-for (const id of ["previewclick", "showfilename"])
-  $(id).addEventListener("change", syncNativeMenuState);
+if (window.desktop?.nativeMenu)
+  for (const input of [$("previewclick"), $("showfilename"), ...nativeViewInputs])
+    input.addEventListener("change", syncNativeMenuState);
 function syncInputMode() {
   errorEvents = new Set(statistics(chart, { nt: $("lnstyle").value === "nt" }).errorEvents);
   syncNativeMenuState();
@@ -3392,9 +3409,7 @@ function setOptionsWidth(value) {
   $("options-resizer").setAttribute("aria-valuenow", String(optionsWidth));
 }
 $("toggle-options").onclick = () => {
-  $("show-options").checked = !$("show-options").checked;
-  $("show-options").onchange();
-  persistPreferences();
+  $("show-options").click();
 };
 $("options-resizer").onpointerdown = (e) => {
   if (e.button !== 0) return;
@@ -3577,6 +3592,7 @@ window.addEventListener("drop", async (e) => {
 if (window.desktop?.nativeMenu) {
   document.body.classList.add("native-menu");
   window.desktop.onMenuAction((action, payload) => {
+    if (typeof action !== "string") return;
     const active = document.activeElement;
     const edit = ["undo", "redo", "cutnotes", "copynotes", "pastenotes", "deletenotes", "selectall"].includes(action);
     const measurePaste = action === "pastenotes" && [$("measure"), $("measurelist")].includes(active);
@@ -3584,12 +3600,23 @@ if (window.desktop?.nativeMenu) {
       window.desktop.editText(action).catch(e => status(e.message));
       return;
     }
-    // Do not edit the chart behind an open dialog.
-    if (document.querySelector("dialog[open]")) return;
+    if (document.querySelector("dialog[open]")) {
+      // Electron already flipped the menu checkmark, but the editor is modal.
+      if (action.startsWith("view:") || ["previewclick", "showfilename", "toggleln"].includes(action)) {
+        lastMenuState = undefined;
+        syncNativeMenuState();
+      }
+      return;
+    }
     if (action === "openRecent") { openNativeFile(payload); return; }
+    if (action.startsWith("view:")) {
+      const input = nativeViewInputs.find(input => input.id === action.slice(5));
+      input?.click(); // Existing change handlers redraw, persist and sync once.
+      return;
+    }
     if (measurePaste && active === $("measure")) selectPasteMeasure();
     const allowed = [ "myo2", "importsm", "importibmsc", "checkupdates", "convert-togglelong", "convert-togglehidden", "portableexport", "about", "new", "open", "save", "saveas", "projectexport", "recover", "undo", "redo", "cutnotes", "copynotes", "pastenotes", "deletenotes", "selectall", "findopen", "statistics", "errorcheck", "themeimport", "toggle-options", "convertnotes", "play", "playhere", "stop",
-      "generalsettings", "displaysettings", "languagesettings", "themesettings", "fileoptions", "inputsettings", "bpmtools", "toggleln", "previewclick", "showfilename",
+      "generalsettings", "displaysettings", "languagesettings", "themesettings", "fileoptions", "inputsettings", "bpmtools", "toggleln", "previewclick", "showfilename", "view-toggle",
       "tool-time", "tool-select", "tool-write",
       "convert-long", "convert-short", "convert-hidden", "convert-visible", "convert-value", "convert-mirror", "sourceopen"];
     if (allowed.includes(action)) $(action).click();
